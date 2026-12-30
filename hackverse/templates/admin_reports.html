@@ -1,9 +1,0 @@
-{% extends "base.html" %}
-{% block content %}
-<div class="row between"><h1>Reports</h1><a class="btn" href="{{ url_for('admin.summary_csv') }}">Download summary CSV</a></div>
-<div class="stats">{% for r in roles %}<div class="stat"><b>{{ r.total }}</b>{{ r.role|title }}s ({{ r.active }} active)</div>{% endfor %}</div>
-<section class="card"><div class="table"><table><thead><tr><th>Hackathon</th><th>Teams</th><th>Participants</th><th>Statements</th><th>Projects</th><th>Evaluations</th><th></th></tr></thead><tbody>
-{% for r in rows %}<tr><td>{{ r.title }}</td><td>{{ r.teams }}</td><td>{{ r.participants }}</td><td>{{ r.statements }}</td><td>{{ r.projects }}</td><td>{{ r.evaluations }}</td><td><a href="{{ url_for('admin.event_csv', hid=r.id) }}">Scores CSV</a></td></tr>
-{% else %}<tr><td colspan="7">No data yet.</td></tr>{% endfor %}
-</tbody></table></div></section>
-{% endblock %}

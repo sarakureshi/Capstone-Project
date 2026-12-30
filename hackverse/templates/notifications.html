@@ -1,8 +1,0 @@
-{% extends "base.html" %}{% import "macros.html" as m %}
-{% block content %}
-<div class="row between"><h1>Notifications</h1>{% if unread %}<form method="post" action="{{ url_for('main.read_notifications') }}">{{ m.csrf() }}<button class="alt">Mark all as read</button></form>{% endif %}</div>
-<section class="card"><ul class="plain">
-{% for n in items %}<li class="{{ '' if n.is_read else 'unread' }}">{% if n.link %}<a href="{{ n.link }}">{{ n.message }}</a>{% else %}{{ n.message }}{% endif %}<div class="muted">{{ n.created_at|when }}</div></li>
-{% else %}<li class="muted">You have no notifications.</li>{% endfor %}
-</ul></section>
-{% endblock %}
