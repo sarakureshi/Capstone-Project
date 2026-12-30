@@ -17,8 +17,14 @@ HackVerse is a web-based hackathon management platform that streamlines the comp
 | Communication | Email Notifications and Announcements |
 | Deployment | Localhost (`http://127.0.0.1:5000/`) |
 
+
 ## Repository Structure
+
+
+```text
+
 hackverse/
+│
 ├── README.md
 ├── .gitignore
 │
@@ -37,7 +43,6 @@ hackverse/
 │   ├── 12-GUI-DESIGN.md
 │   ├── 13-MIS-REPORTS-DESIGN.md
 │   ├── 14-CONCLUSION-AND-FUTURE-SCOPE.md
-│   ├── openapi.yaml
 │   │
 │   ├── diagrams/
 │   │   ├── architecture.png
@@ -105,7 +110,6 @@ hackverse/
 │   │   ├── config/
 │   │   │   ├── database.ts
 │   │   │   └── email.ts
-│   │   │
 │   │   ├── controllers/
 │   │   ├── models/
 │   │   ├── routes/
