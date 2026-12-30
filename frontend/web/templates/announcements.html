@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block content %}
+<h1>Announcements</h1>
+{% if g.user and g.user.role in ('organizer','admin') %}
+<section class="card"><h2>Post an announcement</h2>
+<form method="post">{{ m.csrf() }}
+<label for="aud">Audience</label><select id="aud" name="hackathon_id">{% if g.user.role == 'admin' %}<option value="">Everyone</option>{% endif %}{% for e in events %}<option value="{{ e.id }}">Teams and judges of {{ e.title }}</option>{% endfor %}</select>
+<label for="t">Title</label><input id="t" name="title" required maxlength="120">
+<label for="b">Message</label><textarea id="b" name="body" required maxlength="2000"></textarea>
+<button>Post and notify</button></form></section>
+{% endif %}
+<section class="card">{{ m.news(items) }}</section>
+{% endblock %}

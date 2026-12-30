@@ -1,0 +1,68 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block content %}
+<p class="muted"><a href="{{ url_for('main.hackathon', hid=h.id) }}">View public page</a> · {{ phase(h) }}</p>
+<div class="row between"><h1>Manage: {{ h.title }}</h1><span class="row">
+{% if not h.results_published %}<a class="btn" href="{{ url_for('organizer.edit', hid=h.id) }}">Edit event</a>{% endif %}
+<a class="btn alt" href="{{ url_for('main.board', hid=h.id) }}">Leaderboard</a>
+<a class="btn alt" href="{{ url_for('main.announcements') }}">Announce</a>
+{% if g.user.role == 'admin' %}<a class="btn alt" href="{{ url_for('admin.event_csv', hid=h.id) }}">Scores CSV</a>{% endif %}
+</span></div>
+
+<section class="card"><h2>Results and certificates</h2>
+{% if h.results_published %}<p><span class="badge ok">Published</span> Certificates are available to every member of each team that submitted.</p>
+{% elif blockers %}<p>Before the administrator can publish:</p><ul>{% for b in blockers %}<li>{{ b }}</li>{% endfor %}</ul>
+{% elif g.user.role != 'admin' %}<p>All scores are in. The administrator publishes the results and creates the certificates.</p>
+{% else %}<p>All scores are in.</p>
+<form method="post" action="{{ url_for('organizer.publish', hid=h.id) }}" data-confirm="Publish final results? Scores and the event are locked afterwards.">{{ m.csrf() }}<button>Publish results and generate certificates</button></form>{% endif %}
+</section>
+
+<section class="card"><h2>Problem statements</h2>
+{% for topic in topics %}
+<div class="row between"><h3>Topic: {{ topic.title }}</h3>
+{% if not h.results_published and not topic.statements|selectattr('team_id')|list %}
+<form method="post" action="{{ url_for('organizer.delete_topic', topic_id=topic.id) }}" data-confirm="Delete this topic and its statements?">{{ m.csrf() }}<button class="small danger">Delete topic</button></form>{% endif %}</div>
+<ul class="plain gap">
+{% for s in topic.statements %}<li class="row between"><span>{{ loop.index }}. {{ s.body }}</span>
+{% if s.team_id %}<span class="badge pending">Taken by {{ s.group_no }} · {{ s.team }}</span>{% else %}<span class="badge ok">Available</span>{% endif %}</li>{% endfor %}
+</ul>
+{% else %}<p class="muted">No topics yet. Teams cannot register until you add one.</p>{% endfor %}
+{% if not h.results_published %}
+<details {% if not topics %}open{% endif %}><summary>Add a topic with {{ per_topic }} problem statements</summary>
+<form method="post" action="{{ url_for('organizer.add_topic', hid=h.id) }}">{{ m.csrf() }}
+<label for="topic">Topic</label><input id="topic" name="topic" required maxlength="80" placeholder="Education, Healthcare, Environment…">
+{% for n in range(1, per_topic + 1) %}<label for="statement{{ n }}">Problem statement {{ n }}</label><input id="statement{{ n }}" name="statement{{ n }}" required maxlength="300">{% endfor %}
+<button>Add topic</button></form></details>
+{% endif %}
+</section>
+
+{% if not h.results_published %}
+<section class="card"><h2>Assign judges</h2>
+{% if judges %}
+<form class="row" method="post" action="{{ url_for('organizer.assign', hid=h.id) }}">{{ m.csrf() }}
+<select name="judge_id" aria-label="Judge">{% for j in judges %}<option value="{{ j.id }}">{{ j.name }}</option>{% endfor %}</select>
+<select name="team_id" aria-label="Team"><option value="all">All registered teams</option>{% for t in teams if t.group_no %}<option value="{{ t.id }}">{{ t.group_no }} · {{ t.name }}</option>{% endfor %}</select>
+<button>Assign</button></form>
+{% else %}<p class="muted">No judge accounts yet. Ask the administrator to create one.</p>{% endif %}
+</section>
+{% endif %}
+
+<section class="card"><h2>Teams</h2>
+<div class="table"><table><thead><tr><th>Group</th><th>Members</th><th>Problem statement</th><th>Project, GitHub and zip</th><th>Judges</th><th></th></tr></thead><tbody>
+{% for t in teams %}
+<tr><td><b>{{ t.group_no }}</b><br><a href="{{ url_for('participant.team', tid=t.id) }}">{{ t.name }}</a></td>
+<td>{% for u in t.members %}{{ u.name }}{% if u.position == 1 %} (TL){% endif %}<br><span class="muted">{{ u.email }} · {{ u.phone }}</span><br>{% endfor %}</td>
+<td>{{ t.statement.body }}<br><span class="muted">{{ t.statement.topic }}</span></td>
+<td>{{ t.project or '—' }}{% if t.github_url %}<br><a href="{{ t.github_url }}" target="_blank" rel="noopener noreferrer">GitHub link</a>{% endif %}{% if t.zip_id %}<br><a href="{{ url_for('main.download', fid=t.zip_id) }}">Download zip</a>{% elif t.project %}<br><span class="muted">No zip</span>{% endif %}</td>
+<td>{% for j in t.judges %}<div class="row">{{ j.name }}: {{ '%.2f'|format(j.total) if j.total is not none else 'pending' }}
+{% if not h.results_published %}<form method="post" action="{{ url_for('organizer.unassign', tid=t.id, jid=j.id) }}" data-confirm="Remove this judge and their score?">{{ m.csrf() }}<button class="small danger">Remove</button></form>{% endif %}</div>{% else %}<span class="muted">None</span>{% endfor %}</td>
+<td>{% if not h.results_published %}<form method="post" action="{{ url_for('organizer.delete_team', tid=t.id) }}" data-confirm="Permanently remove this team and its work?">{{ m.csrf() }}<button class="small danger">Delete team</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">No teams yet.</td></tr>{% endfor %}
+</tbody></table></div></section>
+
+{% if g.user.role == 'admin' %}
+<section class="card"><h2>Delete hackathon (admin)</h2>
+<p>This permanently removes its teams, projects, scores and certificates.</p>
+<form class="row" method="post" action="{{ url_for('admin.delete_hackathon', hid=h.id) }}" data-confirm="This cannot be undone. Delete?">{{ m.csrf() }}
+<input name="confirm" required aria-label="Type the title to confirm" placeholder="Type: {{ h.title }}"><button class="danger">Delete</button></form></section>
+{% endif %}
+{% endblock %}

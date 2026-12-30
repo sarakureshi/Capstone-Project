@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block content %}
+<section class="hero">
+  <h1>Run the whole hackathon in one place</h1>
+  <p>Register a team of {{ TEAM_SIZE }} in one form, choose your problem statement, submit your project, get judged and download your certificate.</p>
+  {% if not g.user %}<a class="btn" href="{{ url_for('registration.register') }}">Register your team</a> <a class="btn alt" href="{{ url_for('auth.login') }}">Log in</a>
+  {% else %}<a class="btn" href="{{ url_for('main.dashboard') }}">Open my dashboard</a>{% endif %}
+</section>
+<h2>Hackathons</h2>
+<div class="grid">
+{% for h in events %}
+  <article class="card">
+    <span class="badge">{{ phase(h) }}</span>
+    <h3><a href="{{ url_for('main.hackathon', hid=h.id) }}">{{ h.title }}</a></h3>
+    <p>{{ h.description|truncate(140) }}</p>
+    <div class="muted">{{ h.venue }}<br>Register by {{ h.registration_deadline|when }}<br>Submit by {{ h.submission_deadline|when }}</div>
+  </article>
+{% else %}<p class="muted">No hackathons have been created yet.</p>{% endfor %}
+</div>
+<section class="card"><h2>Latest announcements</h2>{{ m.news(news) }}</section>
+{% endblock %}

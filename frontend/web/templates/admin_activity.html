@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>System activity</h1>
+<section class="card"><div class="table"><table><thead><tr><th>Time</th><th>User</th><th>Action</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.created_at|when }}</td><td>{{ r.name }} <span class="muted">{{ r.role }}</span></td><td>{{ r.action }}</td></tr>
+{% else %}<tr><td colspan="3">No activity yet.</td></tr>{% endfor %}
+</tbody></table></div><p class="muted">Showing the latest 300 entries.</p></section>
+{% endblock %}

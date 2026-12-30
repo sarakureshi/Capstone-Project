@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block content %}
+<div class="card wide">
+<h1>{{ 'Edit hackathon' if h else 'Create hackathon' }}</h1>
+<form method="post">{{ m.csrf() }}
+<label for="title">Title</label><input id="title" name="title" required maxlength="120" value="{{ values['title'] }}">
+<label for="desc">Description and rules</label><textarea id="desc" name="description" required maxlength="3000">{{ values['description'] }}</textarea>
+<label for="venue">Venue</label><input id="venue" name="venue" required maxlength="120" value="{{ values['venue'] or 'Online' }}">
+<div class="grid">
+{% for key, label in [('registration_deadline','Registration closes'),('start_at','Hackathon starts')] %}
+<div><label for="{{ key }}">{{ label }}</label><input id="{{ key }}" type="datetime-local" name="{{ key }}" required value="{{ values[key] }}"></div>
+{% endfor %}</div>
+<p class="muted">The hackathon runs for exactly 24 hours from its start time. Teams can submit their GitHub link and zip file until the 24 hours end.</p>
+<label for="mt">Maximum teams</label><input id="mt" type="number" name="max_teams" min="1" max="999" required value="{{ values['max_teams'] or 100 }}">
+<label><input type="checkbox" name="live_leaderboard" value="1" {% if values['live_leaderboard'] %}checked{% endif %}>Show the live leaderboard to everyone during judging</label>
+<button>Save</button>
+</form></div>
+{% endblock %}

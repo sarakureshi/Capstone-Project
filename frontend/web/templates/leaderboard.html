@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="muted"><a href="{{ url_for('main.hackathon', hid=h.id) }}">{{ h.title }}</a></p>
+<h1>Leaderboard</h1>
+<p id="updated" class="muted">Loading…</p>
+<section class="card"><div class="table"><table id="board" data-url="{{ url_for('main.board_json', hid=h.id) }}">
+<thead><tr><th>Rank</th><th>Group</th><th>Team</th><th>Project</th><th>Reviews</th><th>Score / 100</th></tr></thead>
+<tbody>
+{% for r in rows %}<tr {% if r.rank and r.rank <= 3 %}class="top top{{ r.rank }}"{% endif %}><td>{{ r.rank or '–' }}</td><td>{{ r.group_no }}</td><td>{{ r.name }}</td><td>{{ r.project }}</td><td>{{ r.reviews }} / {{ r.assigned }}</td><td>{{ '%.2f'|format(r.score) if r.score is not none else 'Awaiting score' }}</td></tr>
+{% else %}<tr><td colspan="6">No projects submitted yet.</td></tr>{% endfor %}
+</tbody></table></div></section>
+<p class="muted">Score = average of all judges' totals. Weights: {% for k, label, w in CRITERIA %}{{ label }} {{ w }}%{% if not loop.last %}, {% endif %}{% endfor %}.</p>
+{% endblock %}

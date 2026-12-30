@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block content %}
+<p class="muted"><a href="{{ url_for('admin.email') }}">All messages</a></p>
+<h1>{{ x.subject }}</h1>
+<p class="muted">{{ x.audience }} · {{ x.created_at|when }}</p>
+{% if not configured %}<div class="flash error">The email server is not set up, so nothing has been delivered. See README, "Sending email".</div>{% endif %}
+<section class="card"><p class="pre">{{ x.body }}</p></section>
+<section class="card"><div class="row between"><h2>Recipients</h2>
+{% if retry %}<form method="post" action="{{ url_for('admin.email_retry', mid=x.id) }}">{{ m.csrf() }}<button>Send again</button></form>{% endif %}</div>
+<div class="table"><table><thead><tr><th>Name</th><th>Email</th><th>Team</th><th>Status</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.to_name }}</td><td>{{ r.to_email }}</td><td>{{ r.group_no }}</td>
+<td><span class="badge {{ {'sent': 'ok', 'failed': 'bad'}.get(r.status, 'pending') }}">{{ {'sent': 'Sent', 'failed': 'Failed', 'unsent': 'Not sent', 'queued': 'Sending'}[r.status] }}</span>{% if r.error %}<br><span class="muted">{{ r.error }}</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}
