@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block content %}
+<div class="card narrow">
+<h1>{{ g.user.name }}</h1>
+<p class="muted">{{ g.user.email }} · {{ g.user.role }}{% if g.user.college %} · {{ g.user.college }}{% endif %}</p>
+<h2>Change password</h2>
+<form method="post">{{ m.csrf() }}
+  <label for="c">Current password</label><input id="c" type="password" name="current_password" required>
+  <label for="n">New password</label><input id="n" type="password" name="new_password" required minlength="8" autocomplete="new-password">
+  <button>Update password</button>
+</form>
+</div>
+{% endblock %}

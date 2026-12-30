@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card narrow"><h1>Verify a certificate</h1>
+<form method="get" action="{{ url_for('main.verify') }}"><label for="code">Certificate ID</label><input id="code" name="code" value="{{ code }}" placeholder="HVC-XXXXXXXXXXXX" required><button>Verify</button></form>
+{% if cert %}<div class="flash success" ><b>Valid certificate</b><br>{{ cert.recipient }} · {{ position_label(cert.position) }}<br>Team {{ cert.team_name }} ({{ cert.group_no }})<br>{{ cert.event }} · issued {{ cert.issued_at|when }}</div>
+{% elif code %}<div class="flash error" >No certificate found with that ID.</div>{% endif %}
+</div>
+{% endblock %}

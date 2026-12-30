@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block content %}
+<span class="badge">{{ phase(h) }}</span>
+<h1>{{ h.title }}</h1>
+<p class="muted">Organised by {{ h.organizer_name }} · {{ h.venue }}</p>
+<div class="row gap">
+  {% if board_visible %}<a class="btn alt" href="{{ url_for('main.board', hid=h.id) }}">Leaderboard</a>{% endif %}
+  {% if manage %}<a class="btn" href="{{ url_for('organizer.manage', hid=h.id) }}">Manage event</a>{% endif %}
+</div>
+<div class="grid">
+<section class="card"><h2>About</h2><p class="pre">{{ h.description }}</p></section>
+<section class="card"><h2>Schedule</h2><ul class="plain">
+<li><b>Registration closes</b><br>{{ h.registration_deadline|when }}</li>
+<li><b>Hackathon starts</b><br>{{ h.start_at|when }}</li>
+<li><b>Ends (24 hours) · submissions due</b><br>{{ h.submission_deadline|when }}</li>
+<li>{{ count }} of {{ h.max_teams }} team slots filled</li></ul></section>
+<section class="card"><h2>Your team</h2>
+{% if mine %}
+  <p><b>{{ mine.name }}</b> <span class="badge ok">{{ mine.group_no }}</span></p>
+  <a class="btn" href="{{ url_for('participant.team', tid=mine.id) }}">Open team page</a>
+{% elif now <= h.registration_deadline and count < h.max_teams and (not g.user or g.user.role == 'participant') %}
+  <p>The team leader registers all {{ TEAM_SIZE }} members in one form.</p>
+  <a class="btn" href="{{ url_for('registration.register', hackathon=h.id) }}">Register your team</a>
+{% else %}
+  <p class="muted">{% if g.user and g.user.role != 'participant' %}Only participants register teams.{% else %}Registration is closed.{% endif %}</p>
+{% endif %}
+</section>
+</div>
+<section class="card"><h2>Problem statements</h2>
+<p class="muted">Each statement can be taken by one team only.</p>
+{% for topic in topics %}<h3>Topic: {{ topic.title }}</h3><ul class="plain gap">
+{% for s in topic.statements %}<li class="row between"><span>{{ loop.index }}. {{ s.body }}</span><span class="badge {{ 'pending' if s.team_id else 'ok' }}">{{ 'Taken' if s.team_id else 'Available' }}</span></li>{% endfor %}
+</ul>{% else %}<p class="muted">The organizer has not added problem statements yet.</p>{% endfor %}</section>
+<section class="card"><h2>Event announcements</h2>{{ m.news(news) }}</section>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "modal.html" %}
+{% block title %}Registration successful · HackVerse{% endblock %}
+{% block heading %}Team Leader Registration{% endblock %}
+{% block intro %}One form for the full team of four members.{% endblock %}
+{% block body %}
+<div class="flash success result">
+  <b>Registration successful!</b><br>
+  Team: {{ t.name }}<br>
+  Hackathon: {{ h.title }}<br>
+  Team Registration Number: <b>{{ t.group_no }}</b><br>
+  Problem Statement ({{ statement.topic }}): {{ statement.body }}
+</div>
+<div class="actions"><a class="btn" href="{{ url_for('participant.team', tid=t.id) }}">Done</a></div>
+<div class="note">Your details are saved. Log in with the team leader email and password.</div>
+{% endblock %}

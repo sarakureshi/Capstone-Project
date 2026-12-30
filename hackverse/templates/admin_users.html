@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block content %}
+<h1>Manage users</h1>
+<section class="card"><details><summary>Create an account (organizer, judge, admin or participant)</summary>
+<form method="post">{{ m.csrf() }}<div class="grid">
+<div><label for="n">Name</label><input id="n" name="name" required maxlength="80"></div>
+<div><label for="e">Email</label><input id="e" type="email" name="email" required></div>
+<div><label for="p">Temporary password</label><input id="p" type="password" name="password" required minlength="8" autocomplete="new-password"></div>
+<div><label for="r">Role</label><select id="r" name="role">{% for r in roles %}<option>{{ r }}</option>{% endfor %}</select></div>
+<div><label for="c">College / organisation</label><input id="c" name="college" maxlength="120"></div></div>
+<button>Create account</button></form></details></section>
+<section class="card">
+<form class="row" method="get"><input name="q" value="{{ q }}" placeholder="Search name, email or role" aria-label="Search"><button>Search</button></form>
+<div class="table"><table><thead><tr><th>User</th><th>Status</th><th>Role</th><th>Reset password</th><th></th></tr></thead><tbody>
+{% for u in users %}
+<tr><td>{{ u.name }}<br><span class="muted">{{ u.email }}</span></td>
+<td><span class="badge {{ 'ok' if u.active else 'bad' }}">{{ 'Active' if u.active else 'Disabled' }}</span></td>
+{% if u.id == g.user.id %}<td>{{ u.role }}</td><td colspan="2" class="muted">This is you</td>{% else %}
+<td><form class="row" method="post" action="{{ url_for('admin.update_user', uid=u.id) }}">{{ m.csrf() }}<select name="role" aria-label="Role">{% for r in roles %}<option {% if r == u.role %}selected{% endif %}>{{ r }}</option>{% endfor %}</select><button class="small alt" name="action" value="role">Save</button></form></td>
+<td><form class="row" method="post" action="{{ url_for('admin.update_user', uid=u.id) }}">{{ m.csrf() }}<input type="password" name="password" aria-label="New password" placeholder="New password" required autocomplete="new-password"><button class="small alt" name="action" value="reset">Reset</button></form></td>
+<td><form method="post" action="{{ url_for('admin.update_user', uid=u.id) }}">{{ m.csrf() }}<button class="small {{ 'danger' if u.active }}" name="action" value="toggle">{{ 'Disable' if u.active else 'Enable' }}</button></form></td>{% endif %}</tr>
+{% else %}<tr><td colspan="5">No matching users.</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

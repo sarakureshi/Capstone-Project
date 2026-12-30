@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block content %}
+<div class="row between"><h1>Admin dashboard</h1><span class="row"><a class="btn" href="{{ url_for('organizer.create') }}">Create hackathon</a><a class="btn alt" href="{{ url_for('admin.users') }}">Manage users</a></span></div>
+<div class="stats">{% for label, value in stats %}<div class="stat"><b>{{ value }}</b>{{ label }}</div>{% endfor %}</div>
+<section class="card"><h2>All hackathons</h2>{{ m.event_table(events) }}</section>
+<section class="card"><h2>Announcements</h2>{{ m.news(announcements) }}</section>
+{% endblock %}
